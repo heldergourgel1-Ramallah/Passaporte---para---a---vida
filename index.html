@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passaporte para a Vida</title>
+<style>
+:root { --azul: #0b1f3f; --ouro: #e0a52e; --verde: #1d7a35; --cinza: #5d6675; --linha: #e6e8ee; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; background: #fff; color: var(--azul); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+svg { display: block; }
+.serif { font-family: Georgia, serif; }
+.demo { background: #fff1cc; color: #6b4a00; text-align: center; font-size: 12px; font-weight: 700; padding: 6px; }
+
+/* Ecrã principal */
+.app { max-width: 480px; margin: 0 auto; padding-bottom: 16px; }
+.estado { display: none; }
+.topo { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--linha); font-size: 15px; }
+.topo button { font-size: 22px; }
+.perfil { display: flex; gap: 14px; align-items: center; padding: 14px 20px; }
+.foto { position: relative; width: 82px; height: 82px; flex: none; border-radius: 50%; border: 3px solid var(--ouro); background: var(--azul); color: #fff; display: grid; place-items: center; font-size: 26px; overflow: hidden; }
+.foto img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.perfil h2 { font-size: 21px; }
+.perfil p { font-size: 12px; color: var(--cinza); margin-top: 5px; }
+.resumo { margin: 0 14px; background: var(--azul); color: #fff; border-radius: 12px; padding: 14px 16px; }
+.resumo h3 { font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+.numeros { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 8px; }
+.numeros div { font-size: 11px; padding: 0 8px; border-left: 1px solid #ffffff30; }
+.numeros div:first-child { border: 0; padding-left: 0; }
+.numeros b { display: block; font-size: 26px; }
+.progresso { margin: 0 14px; padding: 12px 16px; border: 1px solid var(--linha); border-radius: 0 0 12px 12px; font-size: 13px; }
+.progresso header { display: flex; justify-content: space-between; font-weight: 700; }
+.barra { height: 6px; background: var(--linha); border-radius: 6px; margin: 10px 0; }
+.barra i { display: block; height: 100%; width: 79%; background: var(--verde); border-radius: 6px; }
+.progresso small { color: var(--cinza); }
+.cab { display: flex; justify-content: space-between; padding: 18px 16px 10px; font-size: 14px; }
+.cab button { color: #1656b8; font-size: 12px; }
+.grelha { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 0 10px; }
+.comp { border: 1px solid var(--linha); border-radius: 10px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; }
+.comp b { font-size: 11.5px; line-height: 1.25; min-height: 29px; }
+.comp small { font-size: 10px; color: var(--verde); font-weight: 600; }
+.comp small.curso { color: var(--cinza); }
+.comp.ativa { border-color: var(--ouro); background: #fffaf0; }
+nav { position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: auto; background: #fff; border-top: 1px solid var(--linha); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 0; }
+nav button { font-size: 10px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; }
+nav span { font-size: 21px; line-height: 24px; }
+nav .qrb span { margin-top: -30px; background: var(--azul); border-radius: 50%; padding: 13px; color: var(--ouro); }
+
+/* Painel da marca */
+.marca { background: var(--azul); color: #fff; }
+.logo { display: flex; align-items: center; gap: 10px; padding: 22px 20px; }
+.logo strong { display: block; font-size: 25px; letter-spacing: 1px; }
+.logo small { font-size: 8px; display: block; }
+.intro { text-align: center; padding: 0 16px 16px; }
+.intro h1 { font-size: 23px; line-height: 1.2; }
+.intro h1 span { color: var(--ouro); display: block; }
+.intro p { font-size: 13px; margin-top: 10px; line-height: 1.5; }
+.capa { height: 300px; background: linear-gradient(#27486f, #d99a4a 65%, #0b1f3f); position: relative; overflow: hidden; }
+.capa img { width: 100%; height: 100%; object-fit: cover; }
+.valor { display: flex; gap: 14px; padding: 12px 20px; font-size: 11.5px; line-height: 1.4; }
+.valor b { display: block; color: var(--ouro); }
+.valor > span { font-size: 24px; color: var(--ouro); width: 28px; }
+blockquote { margin: 10px 20px; padding: 16px 0 24px; border-top: 1px solid #ffffff30; font-size: 14px; line-height: 1.5; }
+
+/* Painéis da direita */
+.cartao { background: #fff; border: 1px solid var(--linha); border-radius: 14px; padding: 18px; box-shadow: 0 2px 10px #0b1f3f10; }
+.cartao h3 { font-size: 14px; margin-bottom: 14px; }
+.det { display: flex; gap: 14px; }
+.det h2 { font-size: 18px; }
+.nivel { display: inline-block; background: var(--verde); color: #fff; border-radius: 5px; font-size: 11px; font-weight: 700; padding: 4px 8px; margin: 8px 0; }
+.det p, .cartao > p { font-size: 12px; line-height: 1.5; }
+dl { border-top: 1px solid var(--linha); margin-top: 14px; }
+dl div { padding: 8px 0; font-size: 12px; }
+dt { font-weight: 700; }
+.acao { width: 100%; border: 1px solid var(--ouro); border-radius: 7px; padding: 10px; margin-top: 10px; font-weight: 700; font-size: 13px; }
+#qr { width: 190px; margin: 14px auto 6px; }
+.centro { text-align: center; }
+.niveis li { list-style: none; display: flex; gap: 12px; align-items: center; font-size: 11px; padding: 7px 0; }
+.niveis li i { font-style: normal; color: #fff; font-weight: 700; border-radius: 6px 6px 50% 50%; width: 26px; height: 28px; display: grid; place-items: center; flex: none; }
+.niveis b { display: block; font-size: 12px; }
+
+footer { background: var(--azul); color: #fff; border-top: 3px solid var(--ouro); display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 22px; font-size: 12px; }
+footer b { display: block; color: var(--ouro); }
+footer .fim { grid-column: 1 / -1; font-weight: 700; text-align: center; }
+.aviso { position: fixed; bottom: 100px; left: 20px; right: 20px; max-width: 360px; margin: auto; background: #222; color: #fff; padding: 12px; border-radius: 8px; font-size: 13px; text-align: center; z-index: 30; }
+[hidden] { display: none !important; }
+
+/* Telemóvel: os painéis abrem por toque */
+@media (max-width: 899px) {
+  footer { padding-bottom: 96px; }
+  .folha { display: none; }
+  .folha.aberta { display: block; position: fixed; inset: 0; z-index: 20; overflow: auto; }
+  .cartao.aberta { border-radius: 0; padding: 70px 22px 30px; }
+  .fechar { position: fixed; top: 14px; right: 14px; z-index: 25; background: var(--ouro); border-radius: 20px; padding: 8px 14px; font-weight: 700; }
+}
+
+/* Computador: disposição da imagem */
+@media (min-width: 900px) {
+  .pagina { display: grid; grid-template-columns: minmax(240px, 300px) minmax(360px, 490px) minmax(270px, 330px); justify-content: center; align-items: start; gap: 18px; }
+  .marca { align-self: stretch; }
+  .app { width: 100%; margin: 6px 0; border: 9px solid #15171c; border-radius: 54px; overflow: hidden; padding: 0; box-shadow: 0 8px 30px #0003; }
+  .estado { display: flex; justify-content: space-between; align-items: center; padding: 10px 28px 0; font-weight: 700; font-size: 14px; }
+  .estado i { width: 130px; height: 28px; background: #15171c; border-radius: 20px; }
+  nav { position: static; margin-top: 10px; padding: 22px 0 16px; }
+  .direita { display: flex; flex-direction: column; gap: 14px; padding: 14px 8px 14px 0; }
+  .fechar, .somente-movel { display: none !important; }
+  footer { grid-template-columns: repeat(4, 1fr) 1.6fr; padding: 26px 40px; }
+  footer .fim { grid-column: auto; text-align: left; }
+}
+</style>
+</head>
+<body>
+<div class="demo">DEMONSTRAÇÃO · dados fictícios, sem valor de certificação</div>
+<div class="pagina">
+
+<aside class="marca folha" id="marca">
+  <div class="logo serif"><span class="bussola"></span><div>ONG<strong>RAMALLAH</strong><small>EDUCAR • FORMAR • TRANSFORMAR • LIBERTAR<br>LEI DE RAM ⚡</small></div></div>
+  <div class="intro serif">
+    <h1>CARTEIRA DIGITAL <span>DE COMPETÊNCIAS VERIFICADAS</span></h1>
+    <p>PASSAPORTE PARA A VIDA</p>
+    <p>Não registamos apenas o que você estudou.<br>Registamos aquilo que você já consegue fazer.</p>
+  </div>
+  <div class="capa"><img src="capa.jpg" alt="" onerror="this.remove()"></div>
+  <div class="valor"><span>⚙</span><div><b>VERIFICÁVEL</b>Competências avaliadas e validadas por avaliadores certificados.</div></div>
+  <div class="valor"><span>⛨</span><div><b>SEGURO</b>Os seus dados são protegidos e você decide quem pode aceder.</div></div>
+  <div class="valor"><span>▣</span><div><b>PORTÁTIL</b>Leve o seu passaporte para a vida em qualquer lugar.</div></div>
+  <div class="valor"><span>☑</span><div><b>ATUALIZÁVEL</b>Novas conquistas são adicionadas ao seu perfil continuamente.</div></div>
+  <blockquote class="serif">“O futuro mais adequado está na Fraternidade e na Crença Ilimitada.”<br><br>✦ ONG RAMALLAH</blockquote>
+</aside>
+
+<main class="app" id="inicio">
+  <div class="estado"><span>9:41</span><i></i><span>▮▮▮ ▰</span></div>
+  <header class="topo">
+    <button data-abrir="marca" aria-label="Menu">☰</button>
+    <strong>PASSAPORTE PARA A VIDA</strong>
+    <button data-aviso="Sem notificações novas." aria-label="Notificações">🔔</button>
+  </header>
+  <section class="perfil">
+    <div class="foto">HG<img src="retrato.jpg" alt="" onerror="this.remove()"></div>
+    <div><h2>Helder Gourgel</h2><p>ID: RAM-2038-000124</p><p>15 ANOS • LUANDA, ANGOLA 🇦🇴</p></div>
+  </section>
+  <section class="resumo">
+    <h3>O MEU RESUMO <span class="bussola mini"></span></h3>
+    <div class="numeros">
+      <div><b>27</b>Competências dominadas</div>
+      <div><b>5</b>Em desenvolvimento</div>
+      <div><b>2</b>Por iniciar</div>
+    </div>
+  </section>
+  <section class="progresso">
+    <header><span>PROGRESSO GERAL</span><span>79%</span></header>
+    <div class="barra"><i></i></div>
+    <small>Continue assim! Você está a construir o seu futuro.</small>
+  </section>
+  <div class="cab" id="lista"><strong>AS MINHAS COMPETÊNCIAS</strong><button data-aviso="A demonstração mostra 15 competências.">Ver todas</button></div>
+  <div class="grelha" id="grelha"></div>
+  <nav>
+    <button data-ir="inicio"><span>⌂</span>Início</button>
+    <button data-ir="lista"><span>✪</span>Competências</button>
+    <button class="qrb" data-abrir="verificacao"><span>▦</span>QR Verificação</button>
+    <button data-abrir="detalhes"><span>✎</span>Evidências</button>
+    <button data-aviso="O perfil editável chega na etapa 3."><span>♙</span>Perfil</button>
+  </nav>
+</main>
+
+<div class="direita">
+  <section class="cartao folha" id="detalhes">
+    <h3>DETALHES DA COMPETÊNCIA</h3>
+    <div class="det"><div id="d-icone"></div><div><h2 id="d-nome"></h2><span class="nivel" id="d-nivel"></span><p id="d-texto"></p></div></div>
+    <dl>
+      <div><dt>👤 Avaliador</dt><dd>Instrutor RAM (exemplo)</dd></div>
+      <div><dt>📅 Data da avaliação</dt><dd>12/06/2038</dd></div>
+      <div><dt>📍 Local da avaliação</dt><dd>Centro de Formação RAM – Luanda</dd></div>
+      <div><dt>🗂️ Evidência</dt><dd id="d-prova"></dd></div>
+    </dl>
+    <button class="acao" data-aviso="As evidências reais chegam na etapa 3.">VER EVIDÊNCIA</button>
+    <button class="acao somente-movel" data-abrir="niveis">VER NÍVEIS</button>
+  </section>
+  <section class="cartao folha" id="verificacao">
+    <h3>VERIFICAÇÃO RÁPIDA</h3>
+    <p>Partilhe o QR Code para verificar a autenticidade das suas competências.</p>
+    <div id="qr"></div>
+    <p class="centro">QR ilustrativo (ainda não é legível)<br>ID: RAM-2038-000124</p>
+    <button class="acao" id="partilhar">PARTILHAR</button>
+  </section>
+  <section class="cartao folha niveis" id="niveis">
+    <h3>NÍVEIS DE COMPETÊNCIA</h3>
+    <ul>
+      <li><i style="background:#9aa0a8">1</i><div><b>NÍVEL 1 – RECONHECE</b>Compreende o conceito básico.</div></li>
+      <li><i style="background:#1c84b5">2</i><div><b>NÍVEL 2 – COMPREENDE</b>Explica com as próprias palavras.</div></li>
+      <li><i style="background:#d9961f">3</i><div><b>NÍVEL 3 – APLICA</b>Aplica em situações simuladas.</div></li>
+      <li><i style="background:#1d7a35">4</i><div><b>NÍVEL 4 – DOMINA</b>Aplica com consistência e segurança.</div></li>
+      <li><i style="background:#b3262e">5</i><div><b>NÍVEL 5 – AUTONOMIA</b>Aplica de forma independente em situações reais.</div></li>
+    </ul>
+  </section>
+</div>
+</div>
+
+<footer>
+  <div><b>📘 EDUCAR</b>Desenvolvemos conhecimento.</div>
+  <div><b>⚙️ FORMAR</b>Desenvolvemos competências.</div>
+  <div><b>👥 TRANSFORMAR</b>Transformamos realidades.</div>
+  <div><b>🕊️ LIBERTAR</b>Promovemos autonomia.</div>
+  <div class="fim">🇦🇴 CONSTRUÍMOS PESSOAS CAPAZES DE CONSTRUIR UMA NOVA ANGOLA.</div>
+</footer>
+<button class="fechar" id="fechar" hidden>✕ Fechar</button>
+<div class="aviso" id="aviso" role="status" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const verde = "#1f6b35", azul = "#164a85", roxo = "#59328a", vermelho = "#b02a30", ouro = "#cc8b17", teal = "#1f7a6d", castanho = "#7a4a22";
+
+// [nome, cor, símbolo, nível, descrição]
+const competencias = [
+  ["Segurança no Trabalho", verde, "⛑️", 4, "Aplica práticas seguras, identifica riscos e utiliza corretamente os EPI no trabalho."],
+  ["Excel Básico", verde, "📊", 4, "Cria tabelas, usa fórmulas e organiza dados."],
+  ["Comunicação Profissional", azul, "💬", 4, "Comunica com clareza e respeito."],
+  ["Gestão Financeira Pessoal", roxo, "🪙", 4, "Planeia o orçamento e controla despesas."],
+  ["Primeiros Socorros", vermelho, "➕", 4, "Reconhece emergências e presta o primeiro apoio."],
+  ["Cozinha Básica", ouro, "👨‍🍳", 3, "Prepara refeições simples com higiene."],
+  ["Manutenção Básica", teal, "🔧", 3, "Faz pequenas reparações em segurança."],
+  ["Liderança", ouro, "👥", 4, "Orienta um grupo para um objetivo."],
+  ["Trabalho em Equipa", azul, "🤝", 4, "Coopera e cumpre a sua parte."],
+  ["Empreendedorismo Ativo", castanho, "💡", 3, "Transforma ideias em pequenos projetos."],
+  ["Sustentabilidade e Meio Ambiente", verde, "🌿", 3, "Usa os recursos de forma responsável."],
+  ["Literacia Digital", roxo, "💻", 4, "Usa ferramentas digitais com segurança."],
+  ["Aprender a Aprender", azul, "📖", 4, "Organiza o próprio estudo."],
+  ["Inteligência Emocional", vermelho, "💗", 3, "Reconhece e gere emoções."],
+  ["Definição de Objetivos", ouro, "🎯", 4, "Define metas e acompanha o progresso."]
+];
+
+function escudo(cor, simbolo, t = 62) {
+  return `<svg width="${t}" height="${t * 1.12}" viewBox="0 0 50 56"><path d="M25 2 47 9v20c0 13-9 21-22 25C12 50 3 42 3 29V9z" fill="${cor}" stroke="#d8dbe2" stroke-width="2"/><text x="25" y="35" font-size="20" text-anchor="middle" fill="#fff">${simbolo}</text></svg>`;
+}
+
+function mostrar(i) {
+  const [nome, cor, simbolo, nivel, texto] = competencias[i];
+  $("d-icone").innerHTML = escudo(cor, simbolo, 78);
+  $("d-nome").textContent = nome;
+  $("d-nivel").textContent = nivel === 4 ? "NÍVEL 4 – DOMINADO" : "NÍVEL 3 – EM DESENVOLVIMENTO";
+  $("d-nivel").style.background = nivel === 4 ? verde : "#8a6410";
+  $("d-texto").textContent = texto;
+  $("d-prova").textContent = nivel === 4 ? "Avaliação prática aprovada (exemplo)" : "Avaliação em curso (exemplo)";
+  document.querySelectorAll(".comp").forEach((c, n) => c.classList.toggle("ativa", n === i));
+}
+
+competencias.forEach(([nome, cor, simbolo, nivel], i) => {
+  const b = document.createElement("button");
+  b.className = "comp";
+  b.innerHTML = `${escudo(cor, simbolo)}<b>${nome}</b><small class="${nivel < 4 ? "curso" : ""}">NÍVEL ${nivel}<br>${nivel === 4 ? "Dominado" : "Em desenvolvimento"}</small>`;
+  b.onclick = () => { mostrar(i); abrir("detalhes"); };
+  $("grelha").appendChild(b);
+});
+
+const bussola = t => `<svg width="${t}" height="${t}" viewBox="0 0 60 60" fill="none" stroke="#e0a52e" stroke-width="2"><circle cx="30" cy="30" r="19"/><path d="M30 1 35 25 59 30 35 35 30 59 25 35 1 30 25 25Z" fill="#e0a52e"/><path d="m14 14 32 32M46 14 14 46"/><circle cx="30" cy="30" r="5" fill="#0b1f3f"/></svg>`;
+document.querySelectorAll(".bussola").forEach(e => e.innerHTML = bussola(e.classList.contains("mini") ? 38 : 66));
+
+// Desenho que imita um QR (o verdadeiro vem na etapa 4)
+let quadros = "";
+const canto = (x, y) => (x < 8 && y < 8) || (x > 16 && y < 8) || (x < 8 && y > 16);
+for (let y = 0; y < 25; y++) for (let x = 0; x < 25; x++)
+  if (!canto(x, y) && (x * 7 + y * 11 + x * y) % 5 < 2) quadros += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+for (const [x, y] of [[0, 0], [18, 0], [0, 18]])
+  quadros += `<path d="M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5z" fill-rule="evenodd"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3"/>`;
+$("qr").innerHTML = `<svg viewBox="0 0 25 25" fill="#111">${quadros}<rect x="9" y="9" width="7" height="7" fill="#fff"/><text x="12.5" y="14.5" font-size="6" text-anchor="middle" fill="#e0a52e">✦</text></svg>`;
+
+// Abrir e fechar painéis no telemóvel
+const movel = () => matchMedia("(max-width: 899px)").matches;
+function fechar() {
+  document.querySelectorAll(".folha").forEach(f => f.classList.remove("aberta"));
+  $("fechar").hidden = true;
+  document.body.style.overflow = "";
+}
+function abrir(id) {
+  fechar();
+  if (!movel()) return $(id).scrollIntoView({ behavior: "smooth", block: "nearest" });
+  $(id).classList.add("aberta");
+  $("fechar").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+let tempo;
+function avisar(texto) {
+  $("aviso").textContent = texto;
+  $("aviso").hidden = false;
+  clearTimeout(tempo);
+  tempo = setTimeout(() => $("aviso").hidden = true, 2500);
+}
+$("fechar").onclick = fechar;
+document.querySelectorAll("[data-abrir]").forEach(b => b.onclick = () => abrir(b.dataset.abrir));
+document.querySelectorAll("[data-aviso]").forEach(b => b.onclick = () => avisar(b.dataset.aviso));
+document.querySelectorAll("[data-ir]").forEach(b => b.onclick = () => $(b.dataset.ir).scrollIntoView({ behavior: "smooth" }));
+$("partilhar").onclick = async () => {
+  const dados = { title: "Passaporte para a Vida (demonstração)", url: location.href };
+  try {
+    if (navigator.share) await navigator.share(dados);
+    else { await navigator.clipboard.writeText(dados.url); avisar("Endereço copiado."); }
+  } catch (e) {
+    if (e.name !== "AbortError") avisar("Não foi possível partilhar.");
+  }
+};
+matchMedia("(min-width: 900px)").addEventListener("change", fechar);
+mostrar(0);
+</script>
+</body>
+  </html>
