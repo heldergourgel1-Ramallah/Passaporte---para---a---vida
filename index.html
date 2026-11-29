@@ -35,7 +35,7 @@ svg { display: block; }
 .progresso { margin: 0 14px; padding: 12px 16px; border: 1px solid var(--linha); border-radius: 0 0 12px 12px; font-size: 13px; }
 .progresso header { display: flex; justify-content: space-between; font-weight: 700; }
 .barra { height: 6px; background: var(--linha); border-radius: 6px; margin: 10px 0; }
-.barra i { display: block; height: 100%; width: 79%; background: var(--verde); border-radius: 6px; }
+.barra i { display: block; height: 100%; width: 0; background: var(--verde); border-radius: 6px; }
 .progresso small { color: var(--cinza); }
 .cab { display: flex; justify-content: space-between; padding: 18px 16px 10px; font-size: 14px; }
 .cab button { color: #1656b8; font-size: 12px; }
@@ -87,6 +87,17 @@ footer { background: var(--azul); color: #fff; border-top: 3px solid var(--ouro)
 footer b { display: block; color: var(--ouro); }
 footer .fim { grid-column: 1 / -1; font-weight: 700; text-align: center; }
 .aviso { position: fixed; bottom: 100px; left: 20px; right: 20px; max-width: 360px; margin: auto; background: #222; color: #fff; padding: 12px; border-radius: 8px; font-size: 13px; text-align: center; z-index: 30; }
+.entrada { position: fixed; inset: 0; z-index: 40; background: var(--azul); overflow: auto; padding: 32px 18px; }
+form { display: flex; flex-direction: column; gap: 10px; }
+.entrada form { max-width: 380px; margin: auto; background: #fff; border-radius: 16px; padding: 22px; }
+.entrada h1 { font-size: 20px; text-align: center; }
+input, select, textarea { font: inherit; width: 100%; padding: 12px; border: 1px solid #c9cfda; border-radius: 8px; background: #fff; color: var(--azul); }
+label { font-size: 12px; font-weight: 700; }
+.cheio { background: var(--azul); color: #fff; border-radius: 8px; padding: 13px; font-weight: 700; }
+button:disabled { opacity: .5; }
+.msg { font-size: 13px; color: #8a5a00; text-align: center; min-height: 18px; }
+.comp.vazia svg { filter: grayscale(1); opacity: .45; }
+dd { overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
 
 /* Telemóvel: os painéis abrem por toque */
@@ -114,7 +125,19 @@ footer .fim { grid-column: 1 / -1; font-weight: 700; text-align: center; }
 </style>
 </head>
 <body>
-<div class="demo">DEMONSTRAÇÃO · dados fictícios, sem valor de certificação</div>
+<div class="demo">VERSÃO DE TESTE · sem valor de certificação</div>
+<section class="entrada" id="entrada">
+  <form id="f-entrada">
+    <h1>Passaporte para a Vida</h1>
+    <input id="nome" placeholder="Nome completo (só para criar conta)" autocomplete="name" maxlength="80">
+    <input id="email" type="email" placeholder="Email" autocomplete="email" required>
+    <input id="senha" type="password" placeholder="Senha (mínimo 6)" minlength="6" required>
+    <button class="cheio" type="submit">ENTRAR</button>
+    <button class="acao" type="button" id="criar">CRIAR CONTA</button>
+    <p class="msg" id="msg-entrada" role="status"></p>
+  </form>
+</section>
+
 <div class="pagina">
 
 <aside class="marca folha" id="marca">
@@ -140,30 +163,30 @@ footer .fim { grid-column: 1 / -1; font-weight: 700; text-align: center; }
     <button data-aviso="Sem notificações novas." aria-label="Notificações">🔔</button>
   </header>
   <section class="perfil">
-    <div class="foto">HG<img src="retrato.jpg" alt="" onerror="this.remove()"></div>
-    <div><h2>Helder Gourgel</h2><p>ID: RAM-2038-000124</p><p>31 ANOS • LUANDA, ANGOLA 🇦🇴</p></div>
+    <div class="foto" id="foto"></div>
+    <div><h2 id="p-nome"></h2><p id="p-id"></p><p id="p-local"></p></div>
   </section>
   <section class="resumo">
     <h3>O MEU RESUMO <span class="bussola mini"></span></h3>
     <div class="numeros">
-      <div><b>27</b>Competências dominadas</div>
-      <div><b>5</b>Em desenvolvimento</div>
-      <div><b>2</b>Por iniciar</div>
+      <div><b id="n-dom">0</b>Competências dominadas</div>
+      <div><b id="n-curso">0</b>Em desenvolvimento</div>
+      <div><b id="n-falta">0</b>Por iniciar</div>
     </div>
   </section>
   <section class="progresso">
-    <header><span>PROGRESSO GERAL</span><span>79%</span></header>
-    <div class="barra"><i></i></div>
+    <header><span>PROGRESSO GERAL</span><span id="n-pc">0%</span></header>
+    <div class="barra"><i id="n-barra"></i></div>
     <small>Continue assim! Você está a construir o seu futuro.</small>
   </section>
-  <div class="cab" id="lista"><strong>AS MINHAS COMPETÊNCIAS</strong><button data-aviso="A demonstração mostra 15 competências.">Ver todas</button></div>
+  <div class="cab" id="lista"><strong>AS MINHAS COMPETÊNCIAS</strong><button data-aviso="Estas são as 15 competências disponíveis.">Ver todas</button></div>
   <div class="grelha" id="grelha"></div>
   <nav>
     <button data-ir="inicio"><span>⌂</span>Início</button>
     <button data-ir="lista"><span>✪</span>Competências</button>
     <button class="qrb" data-abrir="verificacao"><span>▦</span>QR Verificação</button>
     <button data-abrir="detalhes"><span>✎</span>Evidências</button>
-    <button data-aviso="O perfil editável chega na etapa 3."><span>♙</span>Perfil</button>
+    <button data-abrir="conta"><span>♙</span>Perfil</button>
   </nav>
 </main>
 
@@ -172,20 +195,38 @@ footer .fim { grid-column: 1 / -1; font-weight: 700; text-align: center; }
     <h3>DETALHES DA COMPETÊNCIA</h3>
     <div class="det"><div id="d-icone"></div><div><h2 id="d-nome"></h2><span class="nivel" id="d-nivel"></span><p id="d-texto"></p></div></div>
     <dl>
-      <div><dt>👤 Avaliador</dt><dd>Instrutor RAM (exemplo)</dd></div>
-      <div><dt>📅 Data da avaliação</dt><dd>12/06/2038</dd></div>
-      <div><dt>📍 Local da avaliação</dt><dd>Centro de Formação RAM – Luanda</dd></div>
+      <div><dt>👤 Avaliador</dt><dd id="d-avaliador"></dd></div>
+      <div><dt>📅 Data da avaliação</dt><dd id="d-data"></dd></div>
+      <div><dt>📍 Local da avaliação</dt><dd id="d-local"></dd></div>
       <div><dt>🗂️ Evidência</dt><dd id="d-prova"></dd></div>
     </dl>
-    <button class="acao" data-aviso="As evidências reais chegam na etapa 3.">VER EVIDÊNCIA</button>
     <button class="acao somente-movel" data-abrir="niveis">VER NÍVEIS</button>
   </section>
   <section class="cartao folha" id="verificacao">
     <h3>VERIFICAÇÃO RÁPIDA</h3>
     <p>Partilhe o QR Code para verificar a autenticidade das suas competências.</p>
     <div id="qr"></div>
-    <p class="centro">QR ilustrativo (ainda não é legível)<br>ID: RAM-2038-000124</p>
+    <p class="centro">QR ilustrativo (ainda não é legível)<br><span id="q-id"></span></p>
     <button class="acao" id="partilhar">PARTILHAR</button>
+  </section>
+  <section class="cartao folha" id="conta">
+    <h3>A MINHA CONTA</h3>
+    <p id="c-info"></p>
+    <button class="acao" id="ir-avaliar" data-abrir="avaliar" hidden>PAINEL DO AVALIADOR</button>
+    <button class="acao" id="atualizar">ATUALIZAR DADOS</button>
+    <button class="acao" id="sair">SAIR</button>
+  </section>
+  <section class="cartao folha" id="avaliar" hidden>
+    <h3>PAINEL DO AVALIADOR</h3>
+    <form id="f-avaliar">
+      <label for="a-pessoa">Pessoa avaliada</label><select id="a-pessoa" required></select>
+      <label for="a-comp">Competência</label><select id="a-comp" required></select>
+      <label for="a-nivel">Nível</label><select id="a-nivel" required></select>
+      <label for="a-prova">Evidência observada</label><textarea id="a-prova" rows="3" maxlength="500" required></textarea>
+      <label for="a-local">Local</label><input id="a-local" maxlength="120" required>
+      <button class="cheio" type="submit">GUARDAR AVALIAÇÃO</button>
+      <p class="msg" id="msg-avaliar" role="status"></p>
+    </form>
   </section>
   <section class="cartao folha niveis" id="niveis">
     <h3>NÍVEIS DE COMPETÊNCIA</h3>
@@ -210,6 +251,7 @@ footer .fim { grid-column: 1 / -1; font-weight: 700; text-align: center; }
 <button class="fechar" id="fechar" hidden>✕ Fechar</button>
 <div class="aviso" id="aviso" role="status" hidden></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
 <script>
 const $ = id => document.getElementById(id);
 const verde = "#1f6b35", azul = "#164a85", roxo = "#59328a", vermelho = "#b02a30", ouro = "#cc8b17", teal = "#1f7a6d", castanho = "#7a4a22";
@@ -237,23 +279,178 @@ function escudo(cor, simbolo, t = 62) {
   return `<svg width="${t}" height="${t * 1.12}" viewBox="0 0 50 56"><path d="M25 2 47 9v20c0 13-9 21-22 25C12 50 3 42 3 29V9z" fill="${cor}" stroke="#d8dbe2" stroke-width="2"/><text x="25" y="35" font-size="20" text-anchor="middle" fill="#fff">${simbolo}</text></svg>`;
 }
 
+const NIVEIS = ["Por iniciar", "Reconhece", "Compreende", "Aplica", "Domina", "Autonomia"];
+const COPIA = "passaporte-copia";
+let db, dados = null, escolhida = 0;
+
+const estado = n => n === 0 ? "Por iniciar" : n < 4 ? "Em desenvolvimento" : "Dominado";
+const codigo = p => "ID: RAM-" + String(p.numero).padStart(6, "0");
+const avaliacao = nome => {
+  const c = dados.competencias.find(x => x.nome === nome);
+  return c && dados.avaliacoes.find(a => a.competencia_id === c.id);
+};
+
 function mostrar(i) {
-  const [nome, cor, simbolo, nivel, texto] = competencias[i];
+  escolhida = i;
+  const [nome, cor, simbolo, , texto] = competencias[i];
+  const a = avaliacao(nome), n = a ? a.nivel : 0;
   $("d-icone").innerHTML = escudo(cor, simbolo, 78);
   $("d-nome").textContent = nome;
-  $("d-nivel").textContent = nivel === 4 ? "NÍVEL 4 – DOMINADO" : "NÍVEL 3 – EM DESENVOLVIMENTO";
-  $("d-nivel").style.background = nivel === 4 ? verde : "#8a6410";
+  $("d-nivel").textContent = n ? `NÍVEL ${n} – ${NIVEIS[n].toUpperCase()}` : "POR INICIAR";
+  $("d-nivel").style.background = n >= 4 ? verde : n ? "#8a6410" : "#6b7280";
   $("d-texto").textContent = texto;
-  $("d-prova").textContent = nivel === 4 ? "Avaliação prática aprovada (exemplo)" : "Avaliação em curso (exemplo)";
-  document.querySelectorAll(".comp").forEach((c, n) => c.classList.toggle("ativa", n === i));
+  $("d-avaliador").textContent = a ? "Avaliador autorizado" : "—";
+  $("d-data").textContent = a ? a.data.split("-").reverse().join("/") : "—";
+  $("d-local").textContent = a ? a.local : "—";
+  $("d-prova").textContent = a ? a.evidencia : "Ainda sem avaliação.";
+  document.querySelectorAll(".comp").forEach((c, k) => c.classList.toggle("ativa", k === i));
 }
 
-competencias.forEach(([nome, cor, simbolo, nivel], i) => {
-  const b = document.createElement("button");
-  b.className = "comp";
-  b.innerHTML = `${escudo(cor, simbolo)}<b>${nome}</b><small class="${nivel < 4 ? "curso" : ""}">NÍVEL ${nivel}<br>${nivel === 4 ? "Dominado" : "Em desenvolvimento"}</small>`;
-  b.onclick = () => { mostrar(i); abrir("detalhes"); };
-  $("grelha").appendChild(b);
+function desenhar() {
+  const p = dados.perfil;
+  $("p-nome").textContent = p.nome;
+  $("p-id").textContent = codigo(p);
+  $("q-id").textContent = codigo(p);
+  $("p-local").textContent = p.localidade.toUpperCase() + " 🇦🇴";
+  $("foto").textContent = p.nome.split(/\s+/).slice(0, 2).map(x => x[0]).join("").toUpperCase();
+  // A fotografia retrato.jpg pertence à primeira conta criada
+  if (p.numero === 1) {
+    const img = new Image();
+    img.alt = "";
+    img.onerror = () => img.remove();
+    img.src = "retrato.jpg";
+    $("foto").appendChild(img);
+  }
+
+  const niveis = competencias.map(c => avaliacao(c[0])?.nivel || 0);
+  const dom = niveis.filter(n => n >= 4).length, falta = niveis.filter(n => !n).length;
+  const pc = Math.round(dom / competencias.length * 100);
+  $("n-dom").textContent = dom;
+  $("n-falta").textContent = falta;
+  $("n-curso").textContent = competencias.length - dom - falta;
+  $("n-pc").textContent = pc + "%";
+  $("n-barra").style.width = pc + "%";
+
+  $("grelha").innerHTML = "";
+  competencias.forEach(([nome, cor, simbolo], i) => {
+    const n = niveis[i], b = document.createElement("button");
+    b.className = "comp" + (n ? "" : " vazia");
+    b.innerHTML = `${escudo(cor, simbolo)}<b>${nome}</b><small class="${n < 4 ? "curso" : ""}">${n ? "NÍVEL " + n + "<br>" : ""}${estado(n)}</small>`;
+    b.onclick = () => { mostrar(i); abrir("detalhes"); };
+    $("grelha").appendChild(b);
+  });
+
+  const avaliador = p.papel === "avaliador";
+  $("c-info").textContent = `${p.nome} · ${avaliador ? "Avaliador" : "Utilizador"}`;
+  $("ir-avaliar").hidden = !avaliador;
+  $("avaliar").hidden = !avaliador;
+  if (avaliador) preencherPainel();
+  mostrar(escolhida);
+}
+
+function preencherPainel() {
+  const encher = (id, opcoes) => {
+    const antes = $(id).value;
+    $(id).replaceChildren(new Option("Escolher…", ""), ...opcoes.map(([t, v]) => new Option(t, v)));
+    $(id).value = antes;
+  };
+  encher("a-pessoa", dados.pessoas.filter(x => x.id !== dados.perfil.id).map(x => [`${x.nome} (${x.numero})`, x.id]));
+  encher("a-comp", dados.competencias.map(c => [c.nome, c.id]));
+  encher("a-nivel", [1, 2, 3, 4, 5].map(n => [`${n} – ${NIVEIS[n]}`, n]));
+}
+
+function ler(resposta) {
+  if (resposta.error) throw resposta.error;
+  return resposta.data;
+}
+
+function mostrarEntrada(sim) {
+  $("entrada").hidden = !sim;
+  if (sim) { fechar(); dados = null; }
+}
+
+function usarCopia() {
+  let copia;
+  try { copia = JSON.parse(localStorage.getItem(COPIA)); } catch (e) {}
+  if (!copia) return false;
+  dados = copia;
+  desenhar();
+  mostrarEntrada(false);
+  avisar("Sem internet: a mostrar a última cópia guardada.");
+  return true;
+}
+
+async function carregar() {
+  const sessao = ler(await db.auth.getSession()).session;
+  if (!sessao) {
+    if (!navigator.onLine && usarCopia()) return;
+    return mostrarEntrada(true);
+  }
+  const id = sessao.user.id;
+  const [perfis, comps, avals] = await Promise.all([
+    db.from("perfis").select("id, numero, nome, localidade, papel"),
+    db.from("competencias").select("id, nome"),
+    db.from("avaliacoes").select("competencia_id, nivel, evidencia, local, data").eq("user_id", id)
+  ]);
+  const pessoas = ler(perfis);
+  const perfil = pessoas.find(p => p.id === id);
+  if (!perfil) throw new Error("Perfil não encontrado.");
+  dados = { perfil, pessoas, competencias: ler(comps), avaliacoes: ler(avals) };
+  // Só a própria informação fica guardada no telemóvel
+  try { localStorage.setItem(COPIA, JSON.stringify({ ...dados, pessoas: [], perfil: { ...perfil, papel: "utilizador" } })); } catch (e) {}
+  desenhar();
+  mostrarEntrada(false);
+}
+
+async function executar(destino, acao) {
+  const botoes = document.querySelectorAll("form button, #sair, #atualizar");
+  botoes.forEach(b => b.disabled = true);
+  destino("A processar…");
+  try {
+    destino(await acao() || "");
+  } catch (e) {
+    destino("Erro: " + e.message);
+  } finally {
+    botoes.forEach(b => b.disabled = false);
+  }
+}
+const emEntrada = t => $("msg-entrada").textContent = t;
+const emAvaliar = t => $("msg-avaliar").textContent = t;
+const credenciais = () => ({ email: $("email").value.trim(), password: $("senha").value });
+
+$("f-entrada").addEventListener("submit", e => {
+  e.preventDefault();
+  executar(emEntrada, async () => {
+    ler(await db.auth.signInWithPassword(credenciais()));
+    await carregar();
+    $("senha").value = "";
+  });
+});
+
+$("criar").addEventListener("click", () => {
+  if (!$("f-entrada").reportValidity()) return;
+  const nome = $("nome").value.trim();
+  if (nome.length < 2) return emEntrada("Escreve o teu nome para criar a conta.");
+  executar(emEntrada, async () => {
+    const r = ler(await db.auth.signUp({ ...credenciais(), options: { data: { nome } } }));
+    if (r.session) return carregar();
+    return "Conta criada. Confirma o email e depois toca em Entrar.";
+  });
+});
+
+$("f-avaliar").addEventListener("submit", e => {
+  e.preventDefault();
+  executar(emAvaliar, async () => {
+    ler(await db.from("avaliacoes").upsert({
+      user_id: $("a-pessoa").value,
+      competencia_id: Number($("a-comp").value),
+      nivel: Number($("a-nivel").value),
+      evidencia: $("a-prova").value.trim(),
+      local: $("a-local").value.trim()
+    }, { onConflict: "user_id,competencia_id" }));
+    $("a-prova").value = "";
+    return "Avaliação guardada ✅";
+  });
 });
 
 const bussola = t => `<svg width="${t}" height="${t}" viewBox="0 0 60 60" fill="none" stroke="#e0a52e" stroke-width="2"><circle cx="30" cy="30" r="19"/><path d="M30 1 35 25 59 30 35 35 30 59 25 35 1 30 25 25Z" fill="#e0a52e"/><path d="m14 14 32 32M46 14 14 46"/><circle cx="30" cy="30" r="5" fill="#0b1f3f"/></svg>`;
@@ -303,7 +500,25 @@ $("partilhar").onclick = async () => {
   }
 };
 matchMedia("(min-width: 900px)").addEventListener("change", fechar);
-mostrar(0);
+$("atualizar").onclick = () => executar(avisar, async () => { await carregar(); return "Dados atualizados."; });
+$("sair").onclick = () => executar(avisar, async () => {
+  ler(await db.auth.signOut({ scope: "local" }));
+  try { localStorage.removeItem(COPIA); } catch (e) {}
+  mostrarEntrada(true);
+  return "Sessão terminada.";
+});
+
+if (window.supabase) {
+  db = window.supabase.createClient(
+    "https://uvikdsjobhkohezqfsob.supabase.co",
+    "sb_publishable_Qpu5K2NrB3b0qLhxCb7PEA_jGCIhEHp");
+  executar(emEntrada, async () => {
+    try { await carregar(); }
+    catch (e) { if (!usarCopia()) throw e; }
+  });
+} else if (!usarCopia()) {
+  emEntrada("Sem ligação. Liga a internet e volta a abrir a app.");
+}
 </script>
 </body>
   </html>
